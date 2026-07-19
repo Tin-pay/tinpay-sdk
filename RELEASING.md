@@ -20,7 +20,7 @@ Expected:
 
 ## 2. GitHub repository
 
-Public repository: https://github.com/Tin-pay/tinpay-sdk
+Public repository: https://github.com/TinPayOfficial/tinpay-sdk
 
 Metadata sources:
 

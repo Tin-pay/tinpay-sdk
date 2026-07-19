@@ -1,6 +1,6 @@
 {
   "name": "@tinpay/sdk",
-  "version": "1.0.3",
+  "version": "1.0.4",
   "description": "Official TinPay SDK for integrating crypto payments and USDT payment processing into Node.js and TypeScript applications.",
   "keywords": [
     "tinpay",
@@ -16,11 +16,11 @@
   ],
   "homepage": "https://tinpay.dev",
   "bugs": {
-    "url": "https://github.com/Tin-pay/tinpay-sdk/issues"
+    "url": "https://github.com/TinPayOfficial/tinpay-sdk/issues"
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/Tin-pay/tinpay-sdk.git"
+    "url": "git+https://github.com/TinPayOfficial/tinpay-sdk.git"
   },
   "license": "MIT",
   "author": "TinPay",

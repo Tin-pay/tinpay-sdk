@@ -5,7 +5,7 @@ Thank you for helping improve the official TinPay SDK.
 ## Development setup
 
 ```bash
-git clone https://github.com/Tin-pay/tinpay-sdk.git
+git clone https://github.com/TinPayOfficial/tinpay-sdk.git
 cd tinpay-sdk
 npm install
 npm run typecheck

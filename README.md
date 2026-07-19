@@ -2,9 +2,9 @@
 
 [![npm version](https://img.shields.io/npm/v/@tinpay/sdk.svg)](https://www.npmjs.com/package/@tinpay/sdk)
 [![npm downloads](https://img.shields.io/npm/dm/@tinpay/sdk.svg)](https://www.npmjs.com/package/@tinpay/sdk)
-[![GitHub stars](https://img.shields.io/github/stars/Tin-pay/tinpay-sdk.svg)](https://github.com/Tin-pay/tinpay-sdk)
+[![GitHub stars](https://img.shields.io/github/stars/TinPayOfficial/tinpay-sdk.svg)](https://github.com/TinPayOfficial/tinpay-sdk)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
-[![CI](https://github.com/Tin-pay/tinpay-sdk/actions/workflows/ci.yml/badge.svg)](https://github.com/Tin-pay/tinpay-sdk/actions/workflows/ci.yml)
+[![CI](https://github.com/TinPayOfficial/tinpay-sdk/actions/workflows/ci.yml/badge.svg)](https://github.com/TinPayOfficial/tinpay-sdk/actions/workflows/ci.yml)
 
 Node.js and TypeScript client for the [TinPay](https://tinpay.dev) merchant API.
 
@@ -12,7 +12,7 @@ Create USDT payment orders, list wallets, and verify `order.paid` webhooks witho
 
 - [Documentation](https://tinpay.dev/docs)
 - [Dashboard](https://tinpay.dev/dashboard)
-- [Source](https://github.com/Tin-pay/tinpay-sdk)
+- [Source](https://github.com/TinPayOfficial/tinpay-sdk)
 
 Requires Node.js 20+. Use this package on the server only — keep your API secret out of browser code.
 
@@ -119,7 +119,7 @@ app.post('/webhook', express.raw({ type: 'application/json' }), (req, res) => {
 
 `JSON.stringify(req.body)` will not match the signature TinPay sent.
 
-Full example: [`examples/express-webhook`](https://github.com/Tin-pay/tinpay-sdk/tree/main/examples/express-webhook)
+Full example: [`examples/express-webhook`](https://github.com/TinPayOfficial/tinpay-sdk/tree/main/examples/express-webhook)
 
 ## Errors
 
@@ -160,11 +160,11 @@ const tinpay = new TinPay({
 
 | Example | Link |
 | --- | --- |
-| Create a payment | [basic-payment](https://github.com/Tin-pay/tinpay-sdk/tree/main/examples/basic-payment) |
-| Webhook handler | [express-webhook](https://github.com/Tin-pay/tinpay-sdk/tree/main/examples/express-webhook) |
-| Next.js checkout route | [nextjs-integration](https://github.com/Tin-pay/tinpay-sdk/tree/main/examples/nextjs-integration) |
-| TypeScript flow | [typescript](https://github.com/Tin-pay/tinpay-sdk/tree/main/examples/typescript) |
-| Poll order status | [payment-status](https://github.com/Tin-pay/tinpay-sdk/tree/main/examples/payment-status) |
+| Create a payment | [basic-payment](https://github.com/TinPayOfficial/tinpay-sdk/tree/main/examples/basic-payment) |
+| Webhook handler | [express-webhook](https://github.com/TinPayOfficial/tinpay-sdk/tree/main/examples/express-webhook) |
+| Next.js checkout route | [nextjs-integration](https://github.com/TinPayOfficial/tinpay-sdk/tree/main/examples/nextjs-integration) |
+| TypeScript flow | [typescript](https://github.com/TinPayOfficial/tinpay-sdk/tree/main/examples/typescript) |
+| Poll order status | [payment-status](https://github.com/TinPayOfficial/tinpay-sdk/tree/main/examples/payment-status) |
 
 Examples are also included in the npm package under `examples/`.
 
@@ -185,7 +185,7 @@ Request signing, retries, and TypeScript types are handled by the client. For th
 
 ## Contributing
 
-Bug reports and pull requests are welcome on [GitHub Issues](https://github.com/Tin-pay/tinpay-sdk/issues).
+Bug reports and pull requests are welcome on [GitHub Issues](https://github.com/TinPayOfficial/tinpay-sdk/issues).
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) for local development setup.
 
