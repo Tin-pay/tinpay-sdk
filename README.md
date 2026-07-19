@@ -1,20 +1,41 @@
-# @tinpay/sdk
+<p align="center">
+  <a href="https://tinpay.dev">
+    <img src="https://tinpay.dev/favicon.svg" alt="TinPay" width="48" height="48" />
+  </a>
+</p>
 
-[![npm version](https://img.shields.io/npm/v/@tinpay/sdk.svg)](https://www.npmjs.com/package/@tinpay/sdk)
-[![npm downloads](https://img.shields.io/npm/dm/@tinpay/sdk.svg)](https://www.npmjs.com/package/@tinpay/sdk)
-[![GitHub stars](https://img.shields.io/github/stars/TinPayOfficial/tinpay-sdk.svg)](https://github.com/TinPayOfficial/tinpay-sdk)
-[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
-[![CI](https://github.com/TinPayOfficial/tinpay-sdk/actions/workflows/ci.yml/badge.svg)](https://github.com/TinPayOfficial/tinpay-sdk/actions/workflows/ci.yml)
+<h1 align="center">TinPay SDK for Node.js</h1>
 
-Node.js and TypeScript client for the [TinPay](https://tinpay.dev) merchant API.
+<p align="center">
+  Accept USDT and crypto payments with a typed Node.js client for the <a href="https://tinpay.dev">TinPay</a> merchant API.
+</p>
 
-Create USDT payment orders, list wallets, and verify `order.paid` webhooks without hand-rolling HMAC signing.
+<p align="center">
+  <a href="https://www.npmjs.com/package/@tinpay/sdk"><img src="https://img.shields.io/npm/v/@tinpay/sdk.svg" alt="npm version" /></a>
+  <a href="https://www.npmjs.com/package/@tinpay/sdk"><img src="https://img.shields.io/npm/dm/@tinpay/sdk.svg" alt="npm downloads" /></a>
+  <a href="https://github.com/TinPayOfficial/tinpay-sdk/actions/workflows/ci.yml"><img src="https://github.com/TinPayOfficial/tinpay-sdk/actions/workflows/ci.yml/badge.svg" alt="CI" /></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue.svg" alt="License" /></a>
+</p>
 
-- [Documentation](https://tinpay.dev/docs)
-- [Dashboard](https://tinpay.dev/dashboard)
-- [Source](https://github.com/TinPayOfficial/tinpay-sdk)
+<p align="center">
+  <a href="https://tinpay.dev/docs">Documentation</a> ·
+  <a href="https://tinpay.dev/dashboard">Dashboard</a> ·
+  <a href="https://github.com/TinPayOfficial/tinpay-sdk/issues">Issues</a>
+</p>
 
-Requires Node.js 20+. Use this package on the server only — keep your API secret out of browser code.
+---
+
+## Overview
+
+`@tinpay/sdk` wraps TinPay's public `/v1` API so you can:
+
+- create payment orders and redirect buyers to a hosted checkout page
+- poll or retrieve order status until payment lands on-chain
+- verify signed `order.paid` webhooks on your server
+
+HMAC request signing, retries, and TypeScript types are built in. Run this package **server-side only** — never ship your API secret to the browser.
+
+**Requirements:** Node.js 20+
 
 ## Install
 
@@ -22,7 +43,11 @@ Requires Node.js 20+. Use this package on the server only — keep your API secr
 npm install @tinpay/sdk
 ```
 
-## Quick start
+Grab your API key, secret, and wallet code from the [TinPay dashboard](https://tinpay.dev/dashboard).
+
+## Usage
+
+### 1. Create a payment
 
 ```ts
 import { TinPay } from '@tinpay/sdk';
@@ -40,57 +65,45 @@ const order = await tinpay.orders.create(
     metadata: { user_id: 42 },
     expireMinutes: 30,
   },
-  { idempotencyKey: `order-123-${Date.now()}` },
+  { idempotencyKey: `checkout-${Date.now()}` },
 );
 
-// Send the buyer here:
+// Redirect the buyer
 console.log(order.payment_url);
 
-// They must send exactly this amount:
-console.log(order.unique_amount, order.network);
+// Show the exact amount to send
+console.log(`${order.unique_amount} USDT on ${order.network}`);
 ```
 
-Get your API key, secret, and wallet code from the TinPay dashboard.
-
-## Orders
+### 2. Check status
 
 ```ts
-// Create
-const created = await tinpay.orders.create({
-  amount: 50,
-  wallet_code: 'bsc-main',
-  description: 'Premium plan',
-});
+const order = await tinpay.orders.retrieve('order_id');
 
-// Retrieve
-const order = await tinpay.orders.retrieve(created.id);
-if (order.status === 'paid') {
-  console.log(order.deposit?.tx_id);
+switch (order.status) {
+  case 'paid':
+    console.log('TX:', order.deposit?.tx_id);
+    break;
+  case 'pending':
+    console.log('Waiting…', order.expires_in, 'seconds left');
+    break;
+  case 'expired':
+  case 'cancelled':
+    console.log('Closed');
+    break;
 }
-
-// List
-const page = await tinpay.orders.list({ status: 'pending', page: 1, limit: 20 });
-
-// Cancel a pending order
-await tinpay.orders.cancel(created.id);
 ```
 
-Statuses: `pending`, `paid`, `expired`, `cancelled`.
-
-## Wallets
+List and cancel when you need to:
 
 ```ts
-const { wallets } = await tinpay.wallets.list({
-  status: 'active',
-  network: 'BSC',
-});
+await tinpay.orders.list({ status: 'pending', page: 1, limit: 20 });
+await tinpay.orders.cancel('order_id');
 ```
 
-## Webhooks
+### 3. Handle webhooks
 
-When an order is paid, TinPay POSTs an `order.paid` event to your HTTPS webhook URL.
-
-Verify the signature against the **raw request body**:
+TinPay notifies your server when an order is paid. Verify the signature against the **raw request body**:
 
 ```js
 import express from 'express';
@@ -112,30 +125,34 @@ app.post('/webhook', express.raw({ type: 'application/json' }), (req, res) => {
     process.env.TINPAY_WEBHOOK_SECRET,
   );
 
-  console.log(event.order_id, event.status, event.deposit?.tx_id);
+  if (event.event === 'order.paid') {
+    fulfillOrder(event.order_id, event.deposit?.tx_id);
+  }
+
   res.sendStatus(200);
 });
 ```
 
-`JSON.stringify(req.body)` will not match the signature TinPay sent.
+> Re-serializing `req.body` with `JSON.stringify()` will break signature verification.
 
-Full example: [`examples/express-webhook`](https://github.com/TinPayOfficial/tinpay-sdk/tree/main/examples/express-webhook)
+Working sample: [`examples/express-webhook`](https://github.com/TinPayOfficial/tinpay-sdk/tree/main/examples/express-webhook)
 
-## Errors
+## API
 
-```ts
-import { TinPay, TinPayError } from '@tinpay/sdk';
+| HTTP | SDK |
+| --- | --- |
+| `POST /v1/orders` | `tinpay.orders.create()` |
+| `GET /v1/orders` | `tinpay.orders.list()` |
+| `GET /v1/orders/:id` | `tinpay.orders.retrieve()` |
+| `POST /v1/orders/:id/cancel` | `tinpay.orders.cancel()` |
+| `GET /v1/wallets` | `tinpay.wallets.list()` |
+| webhook verify | `tinpay.webhooks.constructEvent()` |
 
-try {
-  await tinpay.orders.create({ amount: 100, wallet_code: 'bsc-main' });
-} catch (error) {
-  if (error instanceof TinPayError) {
-    console.error(error.code, error.status, error.message);
-  }
-}
-```
+**Order statuses:** `pending` · `paid` · `expired` · `cancelled`
 
-Common codes: `INVALID_SIGNATURE`, `REQUEST_EXPIRED`, `INSUFFICIENT_BALANCE`, `ORDER_NOT_FOUND`, `ORDER_NOT_CANCELLABLE`.
+**Networks:** `BSC` · `TRC20` · `ETH` · `AVAX` · `OP` · `OPBNB` · `APT` · `BINANCE_PAY`
+
+Full HTTP reference: [tinpay.dev/docs](https://tinpay.dev/docs)
 
 ## Configuration
 
@@ -146,7 +163,7 @@ TINPAY_BASE_URL=https://tinpay.dev/v1
 TINPAY_WEBHOOK_SECRET=
 ```
 
-Custom base URL:
+Point to a local gateway during development:
 
 ```ts
 const tinpay = new TinPay({
@@ -156,39 +173,58 @@ const tinpay = new TinPay({
 });
 ```
 
+## Errors
+
+```ts
+import { TinPayError } from '@tinpay/sdk';
+
+try {
+  await tinpay.orders.create({ amount: 100, wallet_code: 'bsc-main' });
+} catch (err) {
+  if (err instanceof TinPayError) {
+    console.error(err.code, err.status, err.message);
+  }
+}
+```
+
+| Code | When |
+| --- | --- |
+| `INVALID_SIGNATURE` | HMAC mismatch |
+| `REQUEST_EXPIRED` | Clock skew beyond 30s |
+| `INSUFFICIENT_BALANCE` | Merchant fee balance too low |
+| `ORDER_NOT_FOUND` | Unknown order ID |
+| `ORDER_NOT_CANCELLABLE` | Order is no longer pending |
+
 ## Examples
 
-| Example | Link |
+Clone the repo or open the folders bundled in the npm package:
+
+```bash
+git clone https://github.com/TinPayOfficial/tinpay-sdk.git
+cd tinpay-sdk/examples/basic-payment
+cp .env.example .env
+npm install && npm start
+```
+
+| | |
 | --- | --- |
-| Create a payment | [basic-payment](https://github.com/TinPayOfficial/tinpay-sdk/tree/main/examples/basic-payment) |
-| Webhook handler | [express-webhook](https://github.com/TinPayOfficial/tinpay-sdk/tree/main/examples/express-webhook) |
-| Next.js checkout route | [nextjs-integration](https://github.com/TinPayOfficial/tinpay-sdk/tree/main/examples/nextjs-integration) |
-| TypeScript flow | [typescript](https://github.com/TinPayOfficial/tinpay-sdk/tree/main/examples/typescript) |
-| Poll order status | [payment-status](https://github.com/TinPayOfficial/tinpay-sdk/tree/main/examples/payment-status) |
+| [basic-payment](https://github.com/TinPayOfficial/tinpay-sdk/tree/main/examples/basic-payment) | Create an order |
+| [express-webhook](https://github.com/TinPayOfficial/tinpay-sdk/tree/main/examples/express-webhook) | Verify webhooks |
+| [nextjs-integration](https://github.com/TinPayOfficial/tinpay-sdk/tree/main/examples/nextjs-integration) | Server route checkout |
+| [typescript](https://github.com/TinPayOfficial/tinpay-sdk/tree/main/examples/typescript) | Typed flow |
+| [payment-status](https://github.com/TinPayOfficial/tinpay-sdk/tree/main/examples/payment-status) | Poll until paid |
 
-Examples are also included in the npm package under `examples/`.
+## Development
 
-## API coverage
+```bash
+git clone https://github.com/TinPayOfficial/tinpay-sdk.git
+cd tinpay-sdk
+npm install
+npm test
+```
 
-| Method | SDK |
-| --- | --- |
-| `POST /v1/orders` | `tinpay.orders.create()` |
-| `GET /v1/orders` | `tinpay.orders.list()` |
-| `GET /v1/orders/:id` | `tinpay.orders.retrieve()` |
-| `POST /v1/orders/:id/cancel` | `tinpay.orders.cancel()` |
-| `GET /v1/wallets` | `tinpay.wallets.list()` |
-| webhook verify | `tinpay.webhooks.constructEvent()` |
-
-Supported networks: `BSC`, `TRC20`, `ETH`, `AVAX`, `OP`, `OPBNB`, `APT`, `BINANCE_PAY`.
-
-Request signing, retries, and TypeScript types are handled by the client. For the raw HTTP contract, see the [TinPay API docs](https://tinpay.dev/docs).
-
-## Contributing
-
-Bug reports and pull requests are welcome on [GitHub Issues](https://github.com/TinPayOfficial/tinpay-sdk/issues).
-
-See [CONTRIBUTING.md](CONTRIBUTING.md) for local development setup.
+See [CONTRIBUTING.md](CONTRIBUTING.md) for details.
 
 ## License
 
-MIT
+[MIT](LICENSE) © [TinPay](https://tinpay.dev)
