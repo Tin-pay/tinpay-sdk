@@ -1,0 +1,13 @@
+{
+  "name": "tinpay-example-express-webhook",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node index.js"
+  },
+  "dependencies": {
+    "@tinpay/sdk": "file:../..",
+    "dotenv": "^16.5.0",
+    "express": "^5.1.0"
+  }
+}

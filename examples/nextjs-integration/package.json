@@ -1,0 +1,13 @@
+{
+  "name": "tinpay-example-nextjs-integration",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build:sdk": "npm run build --prefix ../..",
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "@tinpay/sdk": "file:../..",
+    "dotenv": "^16.5.0"
+  }
+}
